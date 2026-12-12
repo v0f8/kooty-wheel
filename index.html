@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kooty">
+<meta name="theme-color" content="#FF7A00">
+<title>عجلة الحظ - Kooty</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --orange:#FF7A00; --orange2:#FF6A00; --blue:#22B0F8; --pink:#F77BBA; --pink-soft:#E0A3CB; --white:#fff;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden}
+  .bg{position:fixed;inset:0;overflow:hidden;z-index:0;pointer-events:none}
+  body{
+    background:var(--orange); overflow:hidden; font-family:'Cairo',Tahoma,'Segoe UI',sans-serif;
+    color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:space-between;
+    height:100vh; height:100dvh; padding:max(3vh,env(safe-area-inset-top)) 2vw max(2.5vh,env(safe-area-inset-bottom)); position:relative;
+    user-select:none; -webkit-user-select:none; touch-action:manipulation; -webkit-tap-highlight-color:transparent;
+  }
+  /* زخارف الزوايا */
+  .deco{position:absolute;border-radius:50%;z-index:0;overflow:hidden}
+  .deco svg{position:absolute;fill:#fff}
+  .d1{width:34vmin;height:34vmin;background:var(--pink-soft);top:-6vmin;left:-6vmin}
+  .d1 svg{width:70%;right:10%;top:-10%;transform:rotate(-20deg)}
+  .d2{width:40vmin;height:40vmin;background:var(--pink-soft);top:-8vmin;right:-10vmin}
+  .d2 svg{width:60%;left:20%;top:-12%;transform:rotate(15deg)}
+  .d3{width:50vmin;height:50vmin;background:#38C3F2;bottom:-16vmin;left:-14vmin}
+  .d3 svg{width:85%;left:-10%;top:6%}
+  .d4{width:60vmin;height:60vmin;background:#38C3F2;bottom:-14vmin;right:-16vmin}
+  .d4 svg{width:80%;left:6%;top:30%;transform:rotate(-12deg)}
+
+  h1{
+    position:relative;z-index:1;font-family:'Lalezar','Cairo',sans-serif;font-weight:400;
+    font-size:clamp(24px,min(6.5vh,5.6vw),78px);text-align:center;line-height:1.45;padding:0 70px;text-wrap:balance;
+    text-shadow:0 2px 0 rgba(180,70,0,.55),0 4px 14px rgba(120,40,0,.35);
+  }
+  h1 .hl{background:#38C3F2;border-radius:999px;padding:0 .45em;display:inline-block;line-height:1.35}
+
+  .stage{position:relative;z-index:1;flex:1;display:flex;align-items:center;justify-content:center;width:100%;min-height:0;padding:6vmin 0 8vmin;container-type:size}
+  .wheel-wrap{position:relative;width:min(62vh,84vw);width:min(62dvh,84vw);width:min(84vw,calc(100cqh - 1vmin),66vh);aspect-ratio:1}
+  .wheel{
+    width:100%;height:100%;border-radius:50%;background:#fff;padding:1.1%;
+    box-shadow:0 10px 40px rgba(0,0,0,.12);
+  }
+  #wheelCanvas{width:100%;height:100%;border-radius:50%;display:block;transform:rotate(0deg)}
+  .pointer{
+    position:absolute;top:-6.5%;left:50%;transform:translateX(-50%);width:14%;z-index:3;
+    filter:drop-shadow(0 4px 6px rgba(0,0,0,.18));
+  }
+  .hub{
+    position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:17%;aspect-ratio:1;border-radius:50%;
+    background:#fff;border:none;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;
+    box-shadow:0 4px 18px rgba(0,0,0,.2);transition:transform .15s;
+  }
+  @media (hover:hover){.hub:hover{transform:translate(-50%,-50%) scale(1.06)}}
+  .hub:active{transform:translate(-50%,-50%) scale(.94)}
+  .hub:disabled{cursor:default}
+  .hub svg{width:58%;fill:var(--orange)}
+  .hint{position:absolute;bottom:-7.5vmin;left:0;right:0;text-align:center;font-weight:700;font-size:clamp(16px,2.6vh,26px);opacity:.9}
+
+  .logo{position:relative;z-index:1;height:7vmin;min-height:40px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+  .logo img{height:100%;object-fit:contain}
+  .logo .txt{font-family:'Lalezar',sans-serif;font-size:max(6.5vmin,36px);letter-spacing:1px}
+
+  /* ===== الأنيميشن ===== */
+  .deco{animation:float 7s ease-in-out infinite}
+  .d2{animation-delay:-2s}.d3{animation-delay:-4s}.d4{animation-delay:-1s;animation-duration:9s}
+  .deco svg{animation:starSpin 30s linear infinite}
+  .d2 svg,.d4 svg{animation-direction:reverse;animation-duration:40s}
+  @keyframes float{0%,100%{translate:0 0}50%{translate:0 -18px}}
+  @keyframes starSpin{to{rotate:360deg}}
+
+  .sparkle{position:absolute;bottom:-40px;fill:#fff;opacity:0;animation:rise linear infinite}
+  @keyframes rise{0%{transform:translateY(0) rotate(0);opacity:0}10%{opacity:.85}85%{opacity:.6}100%{transform:translateY(-115vh) rotate(360deg);opacity:0}}
+
+  h1 .hl{position:relative;clip-path:inset(0 round 999px);animation:hlPulse 2.2s ease-in-out infinite}
+  h1 .hl::after{content:'';position:absolute;top:0;bottom:0;width:40%;left:-60%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.65),transparent);animation:shine 3s ease-in-out infinite}
+  @keyframes hlPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  @keyframes shine{0%,55%{left:-60%}100%{left:130%}}
+
+  .lights{position:absolute;inset:-3.6%;pointer-events:none;z-index:2}
+  .bulb{position:absolute;width:2.6%;aspect-ratio:1;border-radius:50%;background:#FFF6C9;translate:-50% -50%;
+    box-shadow:0 0 8px 3px rgba(255,240,170,.95);animation:blink 1.1s steps(1) infinite}
+  .bulb:nth-child(even){animation-delay:-.55s}
+  @keyframes blink{0%{opacity:1}50%{opacity:.25;box-shadow:none}}
+  .lights.fast .bulb{animation:chase .6s linear infinite;animation-delay:calc(var(--i) * -0.025s)}
+  @keyframes chase{0%,30%{opacity:1;transform:scale(1.25)}31%,100%{opacity:.25;transform:scale(1);box-shadow:none}}
+  .lights.win .bulb{animation:blink .25s steps(1) infinite}
+
+  .pointer{animation:bob 1.3s ease-in-out infinite}
+  @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -10px}}
+  .spinning .pointer{animation:none}
+  .pointer svg{display:block;width:100%;transform-origin:50% 10%}
+  .pointer svg.tick{animation:tick .14s ease-out}
+  @keyframes tick{0%{rotate:0}35%{rotate:22deg}100%{rotate:0}}
+
+  .hub::before,.hub::after{content:'';position:absolute;inset:0;border-radius:50%;border:4px solid #fff;animation:ring 2s ease-out infinite;pointer-events:none}
+  .hub::after{animation-delay:1s}
+  @keyframes ring{from{transform:scale(1);opacity:.9}to{transform:scale(2);opacity:0}}
+  .hub:disabled::before,.hub:disabled::after{display:none}
+  .hub svg{animation:crown 1.6s ease-in-out infinite}
+  .hub:disabled svg{animation:none}
+  @keyframes crown{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-6%) scale(1.08)}}
+
+  .hint{animation:hintBounce 1.4s ease-in-out infinite}
+  @keyframes hintBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+  .result.sad .emoji{animation:sadShake 1.2s ease-in-out}
+  @keyframes sadShake{0%,100%{transform:rotate(0)}20%{transform:rotate(-12deg)}40%{transform:rotate(10deg)}60%{transform:rotate(-6deg)}80%{transform:rotate(4deg)}}
+  .result:not(.sad) .emoji{animation:pop .6s cubic-bezier(.2,1.6,.4,1)}
+  select.field.mood{padding:8px 6px;min-width:96px;cursor:pointer;background:#fff}
+  .result .prize{animation:pop .5s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+
+  /* زر القائمة */
+  .menu-btn{
+    position:fixed;top:max(18px,env(safe-area-inset-top));right:max(18px,env(safe-area-inset-right));z-index:20;width:52px;height:52px;border-radius:14px;border:none;
+    background:rgba(255,255,255,.22);cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;
+    backdrop-filter:blur(4px);
+  }
+  .menu-btn span{display:block;width:26px;height:3.5px;background:#fff;border-radius:3px}
+  .menu-btn:hover{background:rgba(255,255,255,.35)}
+
+  .dropdown{
+    position:fixed;top:78px;right:18px;z-index:21;background:#fff;color:#333;border-radius:14px;min-width:200px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);overflow:hidden;display:none;
+  }
+  .dropdown.open{display:block}
+  .dropdown button{width:100%;text-align:right;padding:14px 18px;border:none;background:none;font:700 16px 'Cairo',sans-serif;cursor:pointer;color:#333}
+  .dropdown button:hover{background:#FFF1E5}
+
+  /* النوافذ */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:30;display:none;align-items:center;justify-content:center;padding:16px}
+  .overlay.open{display:flex}
+  .modal{background:#fff;color:#222;border-radius:20px;width:100%;max-width:420px;padding:26px;box-shadow:0 20px 60px rgba(0,0,0,.3);position:relative;max-height:92vh;overflow:auto}
+  .modal h2{font:900 22px 'Cairo',sans-serif;margin-bottom:14px;color:var(--orange2)}
+  .modal .close{position:absolute;top:14px;left:16px;border:none;background:#f2f2f2;width:34px;height:34px;border-radius:50%;font-size:20px;cursor:pointer;color:#555}
+  .pin-input{width:100%;font:900 30px 'Cairo',sans-serif;text-align:center;letter-spacing:12px;padding:12px;border:2px solid #eee;border-radius:14px;outline:none;direction:ltr}
+  .pin-input:focus{border-color:var(--orange)}
+  .err{color:#e23;font-weight:700;margin-top:10px;min-height:22px;text-align:center}
+  .btn{border:none;border-radius:12px;padding:12px 18px;font:800 16px 'Cairo',sans-serif;cursor:pointer;background:var(--orange);color:#fff}
+  .btn.full{width:100%;margin-top:14px}
+  .btn.ghost{background:#f1f1f1;color:#333}
+  .btn.blue{background:var(--blue)}
+  .btn.red{background:#ff4d5e}
+
+  .admin{max-width:760px}
+  .section{margin-top:18px}
+  .section h3{font:800 16px 'Cairo',sans-serif;margin-bottom:8px;color:#444}
+  .field{width:100%;padding:10px 12px;border:2px solid #eee;border-radius:10px;font:600 15px 'Cairo',sans-serif;outline:none}
+  .field:focus{border-color:var(--orange)}
+  .small{font-size:13px;color:#888;margin-top:4px}
+  table{width:100%;border-collapse:collapse}
+  th{font:800 13px 'Cairo',sans-serif;color:#777;text-align:right;padding:6px 4px}
+  td{padding:5px 4px;vertical-align:middle}
+  td input[type=text]{width:100%}
+  td input[type=number]{width:80px}
+  td input[type=color]{width:42px;height:38px;border:none;background:none;cursor:pointer;padding:0}
+  .pct{font-weight:800;color:var(--orange2);white-space:nowrap;font-size:14px}
+  .del{border:none;background:#ffe9eb;color:#e23;width:36px;height:36px;border-radius:10px;cursor:pointer;font-size:18px}
+  .row-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .total{margin-top:8px;font-weight:700;color:#555}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:10px 20px;border-radius:12px;z-index:50;font-weight:700;display:none}
+
+  /* نافذة النتيجة */
+  .result{text-align:center;max-width:460px}
+  .result .emoji{font-size:64px}
+  .result .prize{font:400 clamp(30px,6vw,46px) 'Lalezar',sans-serif;color:var(--orange2);margin:6px 0 4px}
+  .result p{font-weight:700;color:#666}
+  canvas#confetti{position:fixed;inset:0;pointer-events:none;z-index:40}
+</style>
+</head>
+<body>
+
+<!-- زخارف -->
+<div class="bg">
+<div class="deco d1"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.3 5.7 21.2l1.7-7L2 9.5l7.1-.6z"/></svg></div>
+<div class="deco d2"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.3 5.7 21.2l1.7-7L2 9.5l7.1-.6z"/></svg></div>
+<div class="deco d3"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.3 5.7 21.2l1.7-7L2 9.5l7.1-.6z"/></svg></div>
+<div class="deco d4"><svg viewBox="0 0 24 24"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.3 5.7 21.2l1.7-7L2 9.5l7.1-.6z"/></svg></div>
+</div>
+
+<!-- زر الثلاث خطوط -->
+<button class="menu-btn" id="menuBtn" aria-label="القائمة"><span></span><span></span><span></span></button>
+<div class="dropdown" id="dropdown">
+  <button id="openSettings">⚙️ الإعدادات</button>
+  <button id="fullscreenBtn">⛶ ملء الشاشة</button>
+  <button id="soundBtn">🔊 الصوت: شغال</button>
+</div>
+
+<h1 id="title"></h1>
+
+<div class="stage">
+  <div class="wheel-wrap">
+    <div class="pointer"><svg id="pointerSvg" viewBox="0 0 100 100">
+      <path d="M12 10 Q6 4 14 4 H86 Q94 4 88 10 L54 86 Q50 94 46 86 Z" fill="#FF5E00" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>
+    </svg></div>
+    <div class="lights" id="lights"></div>
+    <div class="wheel"><canvas id="wheelCanvas" width="1000" height="1000"></canvas></div>
+    <button class="hub" id="spinBtn" aria-label="لف العجلة">
+      <svg viewBox="0 0 64 64"><path d="M8 20l12 10 12-18 12 18 12-10-5 30H13z"/><rect x="13" y="52" width="38" height="6" rx="2"/></svg>
+    </button>
+    <div class="hint" id="hint">👑 اضغط على التاج وجرب حظك</div>
+  </div>
+</div>
+
+<div class="logo" id="logo"></div>
+
+<!-- نافذة الرمز -->
+<div class="overlay" id="pinOverlay">
+  <div class="modal">
+    <button class="close" data-close="pinOverlay">×</button>
+    <h2>الإعدادات</h2>
+    <p style="font-weight:700;color:#666;margin-bottom:12px">ادخل رمز الأدمن</p>
+    <input class="pin-input" id="pinInput" type="password" inputmode="numeric" maxlength="8" autocomplete="off">
+    <div class="err" id="pinErr"></div>
+    <button class="btn full" id="pinOk">دخول</button>
+  </div>
+</div>
+
+<!-- لوحة الأدمن -->
+<div class="overlay" id="adminOverlay">
+  <div class="modal admin">
+    <button class="close" data-close="adminOverlay">×</button>
+    <h2>لوحة الأدمن</h2>
+
+    <div class="section">
+      <h3>الجوائز ونسبة ظهورها</h3>
+      <table>
+        <thead><tr><th>الجائزة</th><th>الوزن</th><th>النسبة</th><th>اللون</th><th>الرسالة</th><th></th></tr></thead>
+        <tbody id="prizeRows"></tbody>
+      </table>
+      <div class="total" id="totalLine"></div>
+      <div class="small">النسبة تنحسب تلقائياً من الوزن. مثلاً اذا كتبت 50 و 30 و 20 تصير النسب 50% و 30% و 20%. الوزن 0 يعني الجائزة تبين على العجلة بس ما تطلع أبداً.</div>
+      <div class="row-actions">
+        <button class="btn blue" id="addPrize">+ إضافة جائزة</button>
+        <button class="btn ghost" id="resetDefaults">رجوع للافتراضي</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>نص الرسائل</h3>
+      <label class="small" style="display:block;margin:0 0 4px">🎉 الرسالة السعيدة (تطلع فوق اسم الجائزة)</label>
+      <input class="field" id="happyInput" type="text">
+      <label class="small" style="display:block;margin:10px 0 4px">💔 الرسالة الحزينة</label>
+      <input class="field" id="sadInput" type="text">
+      <div class="small">كل جائزة تختار إلها نوع الرسالة من عمود "الرسالة" بالجدول، مثلاً "حظ أوفر" خليها حزينة.</div>
+    </div>
+
+    <div class="section">
+      <h3>العنوان</h3>
+      <input class="field" id="titleInput" type="text">
+      <div class="small">الكلام اللي بين [[ ]] يطلع مظلل بالأزرق.</div>
+    </div>
+
+    <div class="section">
+      <h3>الشعار (اللوغو)</h3>
+      <div class="row-actions" style="margin-top:0">
+        <label class="btn ghost" style="display:inline-block">رفع صورة الشعار<input type="file" id="logoFile" accept="image/*" hidden></label>
+        <button class="btn ghost" id="logoClear">حذف الشعار</button>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>تغيير رمز الأدمن</h3>
+      <input class="field" id="newPin" type="text" inputmode="numeric" placeholder="اتركه فارغ اذا ما تريد تغيره" style="direction:ltr;text-align:center">
+    </div>
+
+    <button class="btn full" id="saveAdmin">💾 حفظ</button>
+  </div>
+</div>
+
+<!-- نافذة النتيجة -->
+<div class="overlay" id="resultOverlay">
+  <div class="modal result">
+    <button class="close" data-close="resultOverlay">×</button>
+    <div class="emoji" id="resEmoji">🎉</div>
+    <p id="resMsg">مبروك! ربحت</p>
+    <div class="prize" id="prizeText"></div>
+    <button class="btn full" data-close="resultOverlay">تمام</button>
+  </div>
+</div>
+
+<canvas id="confetti"></canvas>
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  const STORE_KEY = 'kooty_wheel_v1';
+  const PALETTE = ['#FF6A00','#22B0F8','#F77BBA'];
+  const DEFAULTS = {
+    pin: '0001',
+    title: 'اشتري بقيمة اعلى من [[25 الف]] وجرب حظك',
+    logo: '',
+    happyMsg: 'مبروك! ربحت',
+    sadMsg: 'للأسف، ما حالفك الحظ هالمرة',
+    prizes: [
+      {name:'خصم 10%',  weight:30, color:'#22B0F8', mood:'happy'},
+      {name:'هدية مجانية', weight:10, color:'#F77BBA', mood:'happy'},
+      {name:'خصم 5%',   weight:30, color:'#FF6A00', mood:'happy'},
+      {name:'توصيل مجاني', weight:15, color:'#22B0F8', mood:'happy'},
+      {name:'حظ أوفر',  weight:10, color:'#F77BBA', mood:'sad'},
+      {name:'خصم 20%',  weight:5,  color:'#FF6A00', mood:'happy'}
+    ]
+  };
+
+  function load(){
+    try{
+      const s = JSON.parse(localStorage.getItem(STORE_KEY));
+      if(s && Array.isArray(s.prizes) && s.prizes.length){
+        s.prizes.forEach(p=>{ if(!p.mood) p.mood = /حظ\s*[اأ]وفر/.test(p.name) ? 'sad' : 'happy'; });
+        return Object.assign({}, DEFAULTS, s);
+      }
+    }catch(e){}
+    return JSON.parse(JSON.stringify(DEFAULTS));
+  }
+  function save(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); return true; }
+    catch(e){ toast('ما انحفظ — يمكن صورة الشعار كبيرة'); return false; }
+  }
+  let state = load();
+
+  const $ = id => document.getElementById(id);
+  const canvas = $('wheelCanvas'), ctx = canvas.getContext('2d');
+  let rotation = 0, spinning = false;
+
+  function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+  function renderTitle(){
+    $('title').innerHTML = esc(state.title).replace(/\[\[(.+?)\]\]/g,'<span class="hl">$1</span>');
+  }
+  function renderLogo(){
+    const el = $('logo');
+    if(state.logo){ el.innerHTML = '<img alt="Kooty">'; el.querySelector('img').src = state.logo; return; }
+    // يحاول يقرا logo.png من نفس الفولدر
+    const img = new Image();
+    img.onload = () => { el.innerHTML=''; img.alt='Kooty'; el.appendChild(img); };
+    img.onerror = () => { el.innerHTML = '<span class="txt">Kooty</span>'; };
+    img.src = 'logo.png';
+  }
+
+  function drawWheel(){
+    const W = canvas.width, c = W/2, r = W/2;
+    const list = state.prizes, n = list.length, seg = 2*Math.PI/n;
+    ctx.clearRect(0,0,W,W);
+    for(let i=0;i<n;i++){
+      const a0 = -Math.PI/2 + i*seg, a1 = a0 + seg;
+      ctx.beginPath(); ctx.moveTo(c,c); ctx.arc(c,c,r,a0,a1); ctx.closePath();
+      ctx.fillStyle = list[i].color || PALETTE[i%3]; ctx.fill();
+      // نص الجائزة
+      ctx.save();
+      const mid = a0 + seg/2, flip = Math.cos(mid) < -0.01;
+      ctx.translate(c,c); ctx.rotate(flip ? mid + Math.PI : mid);
+      ctx.fillStyle = '#fff'; ctx.direction = 'rtl';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      let fs = n > 10 ? 34 : n > 7 ? 42 : 52;
+      ctx.font = `400 ${fs}px Lalezar, Cairo, Tahoma, sans-serif`;
+      const maxW = r*0.6;
+      while(ctx.measureText(list[i].name).width > maxW && fs > 18){ fs -= 2; ctx.font = `400 ${fs}px Lalezar, Cairo, Tahoma, sans-serif`; }
+      ctx.shadowColor='rgba(0,0,0,.18)'; ctx.shadowBlur=6; ctx.shadowOffsetY=2;
+      ctx.fillText(list[i].name, (flip?-1:1)*r*0.58, 0);
+      ctx.restore();
+    }
+  }
+
+  function pickIndex(){
+    const list = state.prizes;
+    const total = list.reduce((s,p)=>s+Math.max(0,+p.weight||0),0);
+    if(total <= 0) return Math.floor(Math.random()*list.length);
+    let x = Math.random()*total;
+    for(let i=0;i<list.length;i++){ x -= Math.max(0,+list[i].weight||0); if(x < 0) return i; }
+    return list.length-1;
+  }
+
+  // ===== الصوت =====
+  let soundOn = localStorage.getItem('kooty_sound') !== 'off', actx = null;
+  function audio(){
+    if(!soundOn) return null;
+    if(!actx){ try{ actx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){ return null; } }
+    if(actx.state==='suspended') actx.resume();
+    return actx;
+  }
+  function beep(freq, dur, type, vol, when){
+    const a = audio(); if(!a) return;
+    const t = a.currentTime + (when||0), o = a.createOscillator(), g = a.createGain();
+    o.type = type||'square'; o.frequency.setValueAtTime(freq,t);
+    g.gain.setValueAtTime(vol||0.08,t); g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.02);
+  }
+  const tickSound = () => beep(1500, 0.035, 'square', 0.05);
+  function sadSound(){ [392,370,349,330].forEach((f,i)=>beep(f,0.45,'triangle',0.1,i*0.32)); }
+  function winSound(){ [523,659,784,1047].forEach((f,i)=>beep(f,0.28,'triangle',0.12,i*0.12)); beep(1319,0.6,'triangle',0.1,0.5); }
+  function updateSoundBtn(){ $('soundBtn').textContent = soundOn ? '🔊 الصوت: شغال' : '🔇 الصوت: مطفي'; }
+  $('soundBtn').addEventListener('click',()=>{ soundOn=!soundOn; localStorage.setItem('kooty_sound',soundOn?'on':'off'); updateSoundBtn(); });
+  updateSoundBtn();
+
+  // ===== أضواء حول العجلة =====
+  const lights = $('lights');
+  (function buildLights(){
+    const N = 24;
+    for(let i=0;i<N;i++){
+      const a = i/N*2*Math.PI - Math.PI/2, b = document.createElement('span');
+      b.className='bulb'; b.style.setProperty('--i', i);
+      b.style.left = (50 + 50*Math.cos(a)) + '%'; b.style.top = (50 + 50*Math.sin(a)) + '%';
+      lights.appendChild(b);
+    }
+  })();
+
+  // ===== نجوم صاعدة بالخلفية =====
+  (function sparkles(){
+    const bg = document.querySelector('.bg');
+    for(let i=0;i<16;i++){
+      const s = document.createElementNS('http://www.w3.org/2000/svg','svg');
+      s.setAttribute('viewBox','0 0 24 24'); s.classList.add('sparkle');
+      s.innerHTML = '<path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7L12 17.3 5.7 21.2l1.7-7L2 9.5l7.1-.6z"/>';
+      const size = 10 + Math.random()*22;
+      s.style.width = size+'px'; s.style.left = (Math.random()*100)+'%';
+      s.style.animationDuration = (9 + Math.random()*10)+'s';
+      s.style.animationDelay = (-Math.random()*18)+'s';
+      bg.appendChild(s);
+    }
+  })();
+
+  // ===== دوران هادئ قبل اللف =====
+  function setRot(){ canvas.style.transform = `rotate(${rotation}deg)`; }
+  let lastT = performance.now();
+  (function idle(now){
+    const dt = Math.min(50, now - lastT); lastT = now;
+    if(!spinning){ rotation += dt*0.012; setRot(); }
+    requestAnimationFrame(idle);
+  })(performance.now());
+
+  function segUnderPointer(rot){
+    const n = state.prizes.length, segDeg = 360/n;
+    return Math.floor((((360 - rot % 360) % 360) + 360) % 360 / segDeg) % n;
+  }
+
+  function spin(){
+    if(spinning) return;
+    audio(); // تفعيل الصوت بأول ضغطة
+    spinning = true; $('spinBtn').disabled = true; $('hint').style.visibility='hidden';
+    document.body.classList.add('spinning');
+    lights.classList.remove('win'); lights.classList.add('fast');
+    const n = state.prizes.length, segDeg = 360/n;
+    const idx = pickIndex();
+    const jitter = (Math.random()-0.5)*segDeg*0.7;
+    const targetMod = ((360 - (idx+0.5)*segDeg + jitter) % 360 + 360) % 360;
+    const start = rotation;
+    let target = start - (start % 360) + 360*8 + targetMod;
+    if(target - start < 360*7) target += 360;
+    const windup = 450, dur = 7000, back = 14;
+    const t0 = performance.now(); let lastSeg = segUnderPointer(start);
+    const ptr = $('pointerSvg');
+    function step(now){
+      const el = now - t0;
+      if(el < windup){ // سحبة لورا قبل الانطلاق
+        const p = el/windup; rotation = start - back*Math.sin(p*Math.PI/2);
+      } else {
+        const t = Math.min(1,(el-windup)/dur);
+        const e = 1 - Math.pow(1-t,4);
+        rotation = (start-back) + (target-(start-back))*e;
+      }
+      setRot();
+      const s = segUnderPointer(rotation);
+      if(s !== lastSeg){ lastSeg = s; tickSound(); ptr.classList.remove('tick'); void ptr.offsetWidth; ptr.classList.add('tick'); }
+      if(el < windup + dur) requestAnimationFrame(step);
+      else finish(idx);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function finish(idx){
+    const prize = state.prizes[idx], sad = prize.mood === 'sad';
+    lights.classList.remove('fast');
+    if(!sad) lights.classList.add('win');
+    sad ? sadSound() : winSound();
+    setTimeout(()=>showResult(prize), 500);
+  }
+
+  function showResult(prize){
+    const sad = prize.mood === 'sad';
+    $('resEmoji').textContent = sad ? '💔' : '🎉';
+    $('resMsg').textContent = sad ? state.sadMsg : state.happyMsg;
+    const p = $('prizeText'); p.textContent = prize.name;
+    p.style.color = sad ? '#6B7A90' : '';
+    document.querySelector('.modal.result').classList.toggle('sad', sad);
+    p.style.animation='none'; void p.offsetWidth; p.style.animation='';
+    open('resultOverlay');
+    sad ? heartsRain() : confetti();
+  }
+  function endRound(){
+    lights.classList.remove('win');
+    spinning = false; $('spinBtn').disabled = false; $('hint').style.visibility='visible';
+    document.body.classList.remove('spinning');
+    lastT = performance.now();
+  }
+
+  // ===== القوائم والنوافذ =====
+  function open(id){ $(id).classList.add('open'); }
+  function close(id){ $(id).classList.remove('open'); if(id==='resultOverlay' && spinning) endRound(); }
+  document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>close(b.dataset.close)));
+  document.querySelectorAll('.overlay').forEach(o=>o.addEventListener('click',e=>{ if(e.target===o) close(o.id); }));
+
+  $('menuBtn').addEventListener('click',e=>{ e.stopPropagation(); $('dropdown').classList.toggle('open'); });
+  document.addEventListener('click',()=>$('dropdown').classList.remove('open'));
+  $('fullscreenBtn').addEventListener('click',()=>{
+    const d=document, el=d.documentElement;
+    if(!(d.fullscreenElement||d.webkitFullscreenElement)) (el.requestFullscreen||el.webkitRequestFullscreen)?.call(el);
+    else (d.exitFullscreen||d.webkitExitFullscreen)?.call(d);
+  });
+  $('openSettings').addEventListener('click',()=>{
+    $('pinInput').value=''; $('pinErr').textContent=''; open('pinOverlay'); setTimeout(()=>$('pinInput').focus(),50);
+  });
+  function checkPin(){
+    if($('pinInput').value === String(state.pin)){ close('pinOverlay'); openAdmin(); }
+    else { $('pinErr').textContent = 'الرمز غلط'; $('pinInput').value=''; }
+  }
+  $('pinOk').addEventListener('click',checkPin);
+  $('pinInput').addEventListener('keydown',e=>{ if(e.key==='Enter') checkPin(); });
+
+  // ===== لوحة الأدمن =====
+  let draft = null;
+  function openAdmin(){
+    draft = JSON.parse(JSON.stringify(state));
+    $('titleInput').value = draft.title; $('newPin').value='';
+    $('happyInput').value = draft.happyMsg; $('sadInput').value = draft.sadMsg;
+    renderRows(); open('adminOverlay');
+  }
+  function renderRows(){
+    const tb = $('prizeRows'); tb.innerHTML='';
+    const total = draft.prizes.reduce((s,p)=>s+Math.max(0,+p.weight||0),0);
+    draft.prizes.forEach((p,i)=>{
+      const tr = document.createElement('tr');
+      const pct = total>0 ? (Math.max(0,+p.weight||0)/total*100) : 0;
+      tr.innerHTML = `
+        <td><input class="field" type="text" value="${esc(p.name)}" data-k="name"></td>
+        <td><input class="field" type="number" min="0" step="1" value="${+p.weight||0}" data-k="weight"></td>
+        <td class="pct">${pct.toFixed(1)}%</td>
+        <td><input type="color" value="${p.color||PALETTE[i%3]}" data-k="color"></td>
+        <td><select class="field mood" data-k="mood">
+          <option value="happy"${p.mood!=='sad'?' selected':''}>🎉 سعيدة</option>
+          <option value="sad"${p.mood==='sad'?' selected':''}>💔 حزينة</option>
+        </select></td>
+        <td><button class="del" title="حذف">🗑</button></td>`;
+      tr.querySelectorAll('[data-k]').forEach(inp=>{
+        inp.addEventListener('input',()=>{
+          const k = inp.dataset.k;
+          draft.prizes[i][k] = k==='weight' ? Math.max(0,parseFloat(inp.value)||0) : inp.value;
+          if(k==='weight') updatePcts();
+        });
+      });
+      tr.querySelector('.del').addEventListener('click',()=>{
+        if(draft.prizes.length<=2){ toast('لازم تبقى جائزتين على الأقل'); return; }
+        draft.prizes.splice(i,1); renderRows();
+      });
+      tb.appendChild(tr);
+    });
+    updatePcts();
+  }
+  function updatePcts(){
+    const total = draft.prizes.reduce((s,p)=>s+Math.max(0,+p.weight||0),0);
+    document.querySelectorAll('#prizeRows tr').forEach((tr,i)=>{
+      const w = Math.max(0,+draft.prizes[i].weight||0);
+      tr.querySelector('.pct').textContent = (total>0? w/total*100 : 0).toFixed(1)+'%';
+    });
+    $('totalLine').textContent = `عدد الجوائز: ${draft.prizes.length} — مجموع الأوزان: ${total}`;
+  }
+  $('addPrize').addEventListener('click',()=>{
+    const i = draft.prizes.length;
+    draft.prizes.push({name:'جائزة جديدة', weight:10, color:PALETTE[i%3], mood:'happy'}); renderRows();
+  });
+  $('resetDefaults').addEventListener('click',()=>{
+    draft.prizes = JSON.parse(JSON.stringify(DEFAULTS.prizes));
+    draft.title = DEFAULTS.title; $('titleInput').value = draft.title;
+    draft.happyMsg = DEFAULTS.happyMsg; draft.sadMsg = DEFAULTS.sadMsg;
+    $('happyInput').value = draft.happyMsg; $('sadInput').value = draft.sadMsg; renderRows();
+  });
+  $('logoFile').addEventListener('change',e=>{
+    const f = e.target.files[0]; if(!f) return;
+    const img = new Image(), url = URL.createObjectURL(f);
+    img.onload = ()=>{ // تصغير الصورة حتى تنحفظ
+      const h = 240, w = Math.round(img.width*h/img.height);
+      const cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+      cv.getContext('2d').drawImage(img,0,0,w,h);
+      draft.logo = cv.toDataURL('image/png'); URL.revokeObjectURL(url); toast('الشعار جاهز — اضغط حفظ');
+    };
+    img.src = url;
+  });
+  $('logoClear').addEventListener('click',()=>{ draft.logo=''; toast('انحذف الشعار — اضغط حفظ'); });
+  $('saveAdmin').addEventListener('click',()=>{
+    if(draft.prizes.some(p=>!String(p.name).trim())){ toast('في جائزة بدون اسم'); return; }
+    draft.title = $('titleInput').value.trim() || DEFAULTS.title;
+    draft.happyMsg = $('happyInput').value.trim() || DEFAULTS.happyMsg;
+    draft.sadMsg = $('sadInput').value.trim() || DEFAULTS.sadMsg;
+    const np = $('newPin').value.trim();
+    if(np){ if(!/^\d{3,8}$/.test(np)){ toast('الرمز لازم يكون أرقام (3 إلى 8)'); return; } draft.pin = np; }
+    state = draft;
+    if(save()){
+      renderTitle(); renderLogo(); drawWheel();
+      close('adminOverlay'); toast('انحفظ ✅');
+    }
+  });
+
+  function toast(msg){
+    const t=$('toast'); t.textContent=msg; t.style.display='block';
+    clearTimeout(toast._t); toast._t=setTimeout(()=>t.style.display='none',2200);
+  }
+
+  // ===== قلوب مكسورة نازلة =====
+  function heartsRain(){
+    const cv=$('confetti'), c=cv.getContext('2d');
+    cv.width=innerWidth; cv.height=innerHeight;
+    const ps=Array.from({length:28},()=>({x:Math.random()*cv.width,y:-40-Math.random()*cv.height*0.6,
+      vy:1.2+Math.random()*1.8,sw:Math.random()*Math.PI*2,s:22+Math.random()*26,r:(Math.random()-.5)*.6}));
+    const end=performance.now()+4000;
+    (function tick(now){
+      c.clearRect(0,0,cv.width,cv.height);
+      c.textAlign='center'; c.textBaseline='middle';
+      ps.forEach(p=>{p.y+=p.vy;p.sw+=.03;
+        c.save();c.translate(p.x+Math.sin(p.sw)*18,p.y);c.rotate(p.r);c.globalAlpha=.9;
+        c.font=p.s+'px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';c.fillText('💔',0,0);c.restore();});
+      if(now<end) requestAnimationFrame(tick); else c.clearRect(0,0,cv.width,cv.height);
+    })(performance.now());
+  }
+
+  // ===== قصاصات الاحتفال =====
+  function confetti(){
+    const cv=$('confetti'), c=cv.getContext('2d');
+    cv.width=innerWidth; cv.height=innerHeight;
+    const cols=['#fff','#22B0F8','#F77BBA','#FFD23F','#FF6A00'];
+    const ps=Array.from({length:160},()=>({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*0.5,
+      vx:(Math.random()-.5)*4,vy:2+Math.random()*4,s:6+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,col:cols[Math.random()*cols.length|0]}));
+    const end=performance.now()+3500;
+    (function tick(now){
+      c.clearRect(0,0,cv.width,cv.height);
+      ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.05;p.r+=p.vr;
+        c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.col;c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);c.restore();});
+      if(now<end) requestAnimationFrame(tick); else c.clearRect(0,0,cv.width,cv.height);
+    })(performance.now());
+  }
+
+  $('spinBtn').addEventListener('click',spin);
+  renderTitle(); renderLogo(); drawWheel();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawWheel);
+})();
+</script>
+</body>
+</html>
